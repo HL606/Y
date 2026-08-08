@@ -1,0 +1,2611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>传讯 · 夏以昼</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+            background: #f5f0eb;
+            overflow: hidden;
+            font-size: 16px;
+            color: #2c2c2c;
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            border-radius: 4px;
+            background: var(--accent-color, #c5a47e);
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100%;
+            background: #f5f0eb;
+            overflow: hidden;
+        }
+        #top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffffff;
+            padding: 8px 12px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+            z-index: 20;
+            flex-shrink: 0;
+            min-height: 56px;
+        }
+        #partner-avatar-area,
+        #my-avatar-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 48px;
+        }
+        #partner-avatar-area {
+            cursor: pointer;
+        }
+        #my-avatar-area {
+            cursor: pointer;
+        }
+        #partner-avatar,
+        #my-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ddd;
+            object-fit: cover;
+            border: 2px solid #e8e0da;
+        }
+        #partner-name-status {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 2px;
+            line-height: 1.3;
+        }
+        #partner-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: #2c2c2c;
+            max-width: 48px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        #partner-status {
+            font-size: 9px;
+            color: #8a7a6e;
+            max-width: 48px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            cursor: default;
+        }
+        #my-name-status {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 2px;
+            line-height: 1.3;
+        }
+        #my-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: #2c2c2c;
+            max-width: 48px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        #my-status {
+            font-size: 9px;
+            color: #8a7a6e;
+            max-width: 48px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        #top-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            padding: 0 6px;
+        }
+        #mode-pill {
+            display: flex;
+            background: #f0ebe6;
+            border-radius: 30px;
+            padding: 2px 3px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #6a5f56;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        #mode-pill span {
+            padding: 2px 12px;
+            border-radius: 30px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        #mode-pill .active-mode {
+            background: #ffffff;
+            color: #3d322b;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+        #mode-pill .inactive-mode {
+            opacity: 0.5;
+        }
+        #settings-toggle {
+            margin-top: 2px;
+            font-size: 11px;
+            color: #b0a398;
+            cursor: pointer;
+            padding: 1px 10px;
+            background: #f5f0eb;
+            border-radius: 20px;
+            border: 1px solid #e8e0da;
+        }
+        #chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 10px 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            scroll-behavior: smooth;
+            background-color: var(--chat-bg-color, #f5f0eb);
+            background-image: var(--chat-bg-image, none);
+            background-size: cover;
+            background-position: center;
+            background-blend-mode: overlay;
+        }
+        .msg-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 88%;
+            animation: msgIn 0.25s ease-out;
+        }
+        .msg-wrapper.my {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+        .msg-wrapper.partner {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
+        @keyframes msgIn {
+            0% {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .bubble {
+            position: relative;
+            padding: 8px 12px;
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            word-break: break-word;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+        .msg-wrapper.my .bubble {
+            background: var(--accent-color, #c5a47e);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+        .msg-wrapper.partner .bubble {
+            background: #ffffff;
+            border-bottom-left-radius: 4px;
+            color: #2c2c2c;
+        }
+        .msg-time {
+            font-size: 10px;
+            color: #b0a69c;
+            margin-top: 2px;
+            padding: 0 6px;
+        }
+        .msg-wrapper.my .msg-time {
+            text-align: right;
+        }
+        .msg-wrapper.partner .msg-time {
+            text-align: left;
+        }
+        .bubble img.msg-img {
+            max-width: 180px;
+            max-height: 260px;
+            border-radius: 10px;
+            display: block;
+            margin: 3px 0;
+        }
+        .bubble a.msg-link {
+            color: #5a7f9e;
+            text-decoration: underline;
+            word-break: break-all;
+        }
+        .quote-block {
+            background: #f0ece8;
+            border-radius: 8px;
+            padding: 6px 10px;
+            margin-bottom: 4px;
+            border-left: 3px solid var(--accent-color, #b8a89c);
+            font-size: 13px;
+            color: #5a4f46;
+        }
+        .quote-block .quote-author {
+            font-weight: 600;
+            font-size: 12px;
+            color: #8a7a6e;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .quote-block .quote-content {
+            font-style: italic;
+            word-break: break-word;
+        }
+        .voice-msg {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 0;
+        }
+        .voice-msg .play-btn {
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--accent-color, #5a7f9e);
+            width: 28px;
+            text-align: center;
+        }
+        .voice-msg .voice-duration {
+            font-size: 12px;
+            color: #8a7a6e;
+            min-width: 32px;
+        }
+        .voice-msg .voice-progress {
+            flex: 1;
+            height: 4px;
+            background: #e0d8d0;
+            border-radius: 2px;
+            position: relative;
+            cursor: pointer;
+        }
+        .voice-msg .voice-progress .fill {
+            height: 100%;
+            background: var(--accent-color, #b8a89c);
+            border-radius: 2px;
+            width: 0;
+        }
+        .voice-transcript {
+            font-size: 13px;
+            color: #5a4f46;
+            margin-top: 2px;
+            padding-left: 4px;
+            border-left: 2px solid #d4c8be;
+        }
+        .speech-plane {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            font-size: 14px;
+            color: #c0b4aa;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+            background: transparent;
+            border: none;
+            padding: 2px 4px;
+            line-height: 1;
+        }
+        .msg-wrapper:hover .speech-plane {
+            opacity: 0.8;
+        }
+        .speech-plane:hover {
+            opacity: 1 !important;
+            color: var(--accent-color, #5a7f9e);
+        }
+        .typing-indicator {
+            display: none;
+            padding: 6px 12px;
+            font-size: 13px;
+            color: #8a7a6e;
+            align-self: flex-start;
+            margin-left: 8px;
+        }
+        .typing-indicator .dots {
+            display: inline-block;
+            animation: dotPulse 1.4s infinite;
+        }
+        @keyframes dotPulse {
+            0% {
+                opacity: 0.2;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0.2;
+            }
+        }
+        #bottom-bar {
+            background: #ffffff;
+            border-top: 1px solid #ece5df;
+            padding: 4px 8px 8px;
+            flex-shrink: 0;
+        }
+        #input-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+        }
+        #input-row textarea {
+            flex: 1;
+            border: 1px solid #e0d8d0;
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 14px;
+            resize: none;
+            background: #faf8f6;
+            outline: none;
+            font-family: inherit;
+            min-height: 36px;
+            max-height: 100px;
+            line-height: 1.5;
+        }
+        #input-row textarea:focus {
+            border-color: var(--accent-color, #b8a89c);
+        }
+        .input-btn {
+            background: transparent;
+            border: none;
+            font-size: 22px;
+            padding: 3px 5px;
+            cursor: pointer;
+            color: #8a7a6e;
+            line-height: 1;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .input-btn:active {
+            transform: scale(0.85);
+        }
+        .btn-send {
+            background: var(--accent-color, #b8a89c);
+            border: none;
+            border-radius: 30px;
+            padding: 6px 16px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+            flex-shrink: 0;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-send:active {
+            transform: scale(0.94);
+            filter: brightness(0.9);
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.25s;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+        .modal-box {
+            background: #ffffff;
+            border-radius: 24px;
+            max-width: 94%;
+            width: 440px;
+            max-height: 82vh;
+            padding: 20px 16px 16px;
+            overflow-y: auto;
+            position: relative;
+            animation: slideUp 0.3s ease-out;
+        }
+        @keyframes slideUp {
+            0% {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #b0a398;
+            background: none;
+            border: none;
+            line-height: 1;
+        }
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #3d322b;
+            text-align: center;
+        }
+        .settings-group {
+            margin-bottom: 14px;
+        }
+        .settings-group label {
+            display: block;
+            font-size: 13px;
+            color: #5a4f46;
+            margin-bottom: 3px;
+        }
+        .settings-group input,
+        .settings-group select,
+        .settings-group textarea {
+            width: 100%;
+            padding: 6px 10px;
+            border: 1px solid #e0d8d0;
+            border-radius: 10px;
+            background: #faf8f6;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+        }
+        .settings-group input:focus,
+        .settings-group textarea:focus {
+            border-color: var(--accent-color, #b8a89c);
+        }
+        .settings-group input[type=range] {
+            padding: 0;
+            border: none;
+            background: transparent;
+            width: 100%;
+        }
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .range-row input {
+            flex: 1;
+        }
+        .range-row span {
+            font-size: 12px;
+            color: #8a7a6e;
+            min-width: 40px;
+            text-align: center;
+        }
+        .empty-chat-hint {
+            text-align: center;
+            color: #c0b4aa;
+            font-size: 15px;
+            margin-top: 30px;
+            opacity: 0.7;
+        }
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            border-bottom: 1px solid #e8e0da;
+            padding-bottom: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .tab-btn {
+            background: #d4c8be;
+            color: #3d322b;
+            border: none;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: var(--accent-color, #b8a89c);
+            color: white;
+        }
+        .tab-btn:active {
+            transform: scale(0.94);
+        }
+        .group-card {
+            background: #faf8f6;
+            border-radius: 12px;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ccc;
+        }
+        .group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .group-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #3d322b;
+        }
+        .group-count {
+            font-size: 11px;
+            color: #b0a398;
+        }
+        .group-items {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            margin-top: 6px;
+            padding-left: 4px;
+        }
+        .group-items .item {
+            font-size: 13px;
+            padding: 3px 8px;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+            color: #2c2c2c;
+            word-break: break-word;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .group-items .item .del-item {
+            color: #c0392b;
+            cursor: pointer;
+            margin-left: 6px;
+            font-size: 12px;
+        }
+        .group-actions {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+        .group-actions button {
+            background: none;
+            border: 1px solid #e0d8d0;
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            color: #5a4f46;
+            font-family: inherit;
+        }
+        .group-actions button:active {
+            transform: scale(0.94);
+        }
+        .color-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+        .sticker-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 6px 0;
+        }
+        .sticker-item {
+            width: 64px;
+            height: 64px;
+            background: #f5f0eb;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+            border: 1px solid #e8e0da;
+            position: relative;
+        }
+        .sticker-item img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .sticker-item .del-sticker {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            cursor: pointer;
+            display: none;
+        }
+        .sticker-item:hover .del-sticker {
+            display: block;
+        }
+        .important-day-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #faf8f6;
+            border-radius: 10px;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+        }
+        .important-day-item .day-info {
+            font-size: 13px;
+        }
+        .important-day-item .day-info .day-name {
+            font-weight: 600;
+        }
+        .important-day-item .day-info .day-date {
+            color: #8a7a6e;
+            font-size: 11px;
+        }
+        .important-day-item .day-status {
+            font-size: 13px;
+            color: #2d7d46;
+        }
+        .important-day-item .day-del {
+            color: #c0392b;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .color-picker-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin: 4px 0;
+        }
+        .color-picker-row .cp-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #e0d8d0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .color-picker-row .cp-btn:hover {
+            transform: scale(1.1);
+        }
+        .color-picker-row .cp-btn.active {
+            border-color: #2c2c2c;
+            transform: scale(1.1);
+        }
+        .bg-preview {
+            width: 100%;
+            height: 80px;
+            border-radius: 10px;
+            border: 1px solid #e0d8d0;
+            background-size: cover;
+            background-position: center;
+            margin-top: 4px;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 22px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #ccc;
+            transition: .3s;
+            border-radius: 22px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        .toggle-switch input:checked+.slider {
+            background: var(--accent-color, #b8a89c);
+        }
+        .toggle-switch input:checked+.slider:before {
+            transform: translateX(18px);
+        }
+        .card-group-tabs {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 6px;
+            padding: 4px 0;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #e8e0da;
+        }
+        .card-group-tabs .group-tab {
+            flex-shrink: 0;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: #f0ebe6;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+        .card-group-tabs .group-tab.active {
+            background: var(--accent-color, #b8a89c);
+            color: #fff;
+            border-color: var(--accent-color, #b8a89c);
+        }
+        .card-group-tabs .group-tab:active {
+            transform: scale(0.94);
+        }
+        .card-content {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .batch-input {
+            width: 100%;
+            height: 120px;
+            border: 1px solid #e0d8d0;
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 13px;
+            font-family: inherit;
+            resize: vertical;
+            background: #faf8f6;
+            outline: none;
+        }
+        .batch-input:focus {
+            border-color: var(--accent-color, #b8a89c);
+        }
+        @media (max-width:480px) {
+            #top-bar {
+                padding: 6px 8px;
+                min-height: 48px;
+            }
+            #partner-avatar,
+            #my-avatar {
+                width: 34px;
+                height: 34px;
+            }
+            #partner-name,
+            #my-name {
+                font-size: 10px;
+                max-width: 40px;
+            }
+            #partner-status,
+            #my-status {
+                font-size: 8px;
+                max-width: 40px;
+            }
+            #mode-pill {
+                font-size: 11px;
+                padding: 2px 2px;
+            }
+            #mode-pill span {
+                padding: 2px 8px;
+            }
+            #settings-toggle {
+                font-size: 10px;
+                padding: 1px 8px;
+            }
+            .bubble {
+                font-size: 13px;
+                padding: 6px 10px;
+            }
+            #bottom-bar {
+                padding: 4px 6px 6px;
+            }
+            #input-row textarea {
+                font-size: 13px;
+                min-height: 32px;
+            }
+            #input-row .btn-send {
+                height: 32px;
+                padding: 4px 12px;
+                font-size: 13px;
+            }
+            .modal-box {
+                padding: 16px 12px;
+                max-width: 96%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div id="top-bar">
+            <div id="partner-avatar-area">
+                <img id="partner-avatar" src="" alt="对方头像">
+                <div id="partner-name-status">
+                    <span id="partner-name">对方</span>
+                    <span id="partner-status">在线</span>
+                </div>
+            </div>
+            <div id="top-center">
+                <div id="mode-pill">
+                    <span id="mode-left" class="active-mode">字卡</span>
+                    <span id="mode-right" class="inactive-mode">AI</span>
+                </div>
+                <div id="settings-toggle">设置</div>
+            </div>
+            <div id="my-avatar-area">
+                <img id="my-avatar" src="" alt="我的头像">
+                <div id="my-name-status">
+                    <span id="my-name">我</span>
+                    <span id="my-status">在线</span>
+                </div>
+            </div>
+        </div>
+        <div id="chat-area"><div class="empty-chat-hint">✨ 开始你们的传讯吧</div></div>
+        <div class="typing-indicator" id="typing-indicator"><span>对方正在输入<span class="dots">...</span></span></div>
+        <div id="bottom-bar">
+            <div id="input-row">
+                <button class="input-btn" id="btn-emoji">😊</button>
+                <button class="input-btn" id="btn-voice">🎤</button>
+                <button class="input-btn" id="btn-image">🖼️</button>
+                <button class="input-btn" id="btn-link">🔗</button>
+                <textarea id="msg-input" rows="1" placeholder="输入消息..."></textarea>
+                <button class="btn-send" id="btn-send">发送</button>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-box" id="modal-box">
+            <button class="modal-close" id="modal-close">&times;</button>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ---- 默认数据 ----
+            var DEFAULT_DATA = {
+                messages: [],
+                myAvatar: '',
+                partnerAvatar: '',
+                myName: '我',
+                myStatus: '在线',
+                partnerName: '对方',
+                partnerStatus: '在线',
+                mode: 'card',
+                settings: {
+                    apiUrl: '',
+                    apiKey: '',
+                    apiModel: '',
+                    ttsUrl: 'https://api.minimax.chat/v1/tts',
+                    ttsKey: '',
+                    ttsGroupId: '',
+                    ttsModel: 'speech-02-turbo',
+                    ttsVoice: '',
+                    ttsLanguage: '原文',
+                    ttsSpeed: 1.0,
+                    systemPrompt: '你是夏以昼，我的爱人。你是能量体。直接对我说话，第一人称。亲昵、自然、有温度。语言简洁平实。',
+                    aiContextRounds: 4,
+                    temperature: 0.85,
+                    replyDelayMin: 2000,
+                    replyDelayMax: 5000,
+                    cardMinCount: 1,
+                    cardMaxCount: 3,
+                    activeIntervalMin: 5,
+                    activeIntervalMax: 20,
+                    cardSendInterval: 1.0,
+                    autoActiveSend: true,
+                    aiMultiReply: true,
+                    autoUpdateStatus: true,
+                    themeColor: '#c5a47e',
+                    bgColor: '#f5f0eb',
+                    bgImage: '',
+                    readReceiptEnabled: false
+                },
+                cardGroups: [],
+                importantDays: [],
+                emojis: []
+            };
+
+            // ---- 数据管理 ----
+// ============================================================
+// IndexedDB 存储引擎（替代 localStorage，配额更大）
+// ============================================================
+var DB = (function() {
+    const DB_NAME = 'ChuanXunDB';
+    const STORE_NAME = 'main';
+    const DB_VERSION = 1;
+
+    function openDB() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(DB_NAME, DB_VERSION);
+            request.onupgradeneeded = function(e) {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                    db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                }
+            };
+            request.onsuccess = function(e) { resolve(e.target.result); };
+            request.onerror = function(e) { reject(e.target.error); };
+        });
+    }
+
+    function getData() {
+        return openDB().then(db => {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const store = tx.objectStore(STORE_NAME);
+                const getReq = store.get('mainData');
+                getReq.onsuccess = function() {
+                    resolve(getReq.result ? getReq.result.value : null);
+                };
+                getReq.onerror = function() { reject(getReq.error); };
+            });
+        });
+    }
+
+    function setData(value) {
+        return openDB().then(db => {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const store = tx.objectStore(STORE_NAME);
+                const putReq = store.put({ id: 'mainData', value: value });
+                putReq.onsuccess = function() { resolve(); };
+                putReq.onerror = function() { reject(putReq.error); };
+            });
+        });
+    }
+
+    var _cache = null;
+    var initialized = false;
+    var initPromise = null;
+
+    function ensureInit() {
+        if (initialized) return Promise.resolve();
+        if (initPromise) return initPromise;
+        initPromise = getData().then(data => {
+            if (data) {
+                _cache = data;
+            } else {
+                _cache = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            }
+            initialized = true;
+            return setData(_cache);
+        }).catch(() => {
+            _cache = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            initialized = true;
+            return setData(_cache);
+        });
+        return initPromise;
+    }
+
+    function get() {
+        if (!initialized || _cache === null) {
+            console.warn('DB not initialized, call DB.init() first');
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+        return _cache;
+    }
+
+    function update(fn) {
+        if (!initialized || _cache === null) {
+            console.warn('DB not initialized, call DB.init() first');
+            return;
+        }
+        fn(_cache);
+        setData(_cache).catch(e => console.error('Save error', e));
+    }
+
+    function save(data) {
+        _cache = data;
+        setData(_cache).catch(e => console.error('Save error', e));
+    }
+
+    function init() {
+        return ensureInit();
+    }
+
+    return {
+        get: get,
+        update: update,
+        save: save,
+        init: init,
+        ensureInit: ensureInit
+    };
+})();
+            // ---- 工具 ----
+            function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+            function getTimeStr() { return new Date().toLocaleString('zh-CN', { hour: '2-digit', minute: '2-digit',
+                    second: '2-digit' }); }
+
+            function getTimeFull() { return new Date().toISOString(); }
+
+            function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1));
+                    var t = a[i];
+                    a[i] = a[j];
+                    a[j] = t; } return a; }
+
+            function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+            function randf(min, max) { return Math.random() * (max - min) + min; }
+
+            function escapeHtml(t) { if (!t) return ''; var d = document.createElement('div');
+                d.textContent = t; return d.innerHTML; }
+
+            // ---- DOM引用 ----
+            var chatArea = document.getElementById('chat-area');
+            var msgInput = document.getElementById('msg-input');
+            var btnSend = document.getElementById('btn-send');
+            var btnEmoji = document.getElementById('btn-emoji');
+            var btnVoice = document.getElementById('btn-voice');
+            var btnImage = document.getElementById('btn-image');
+            var btnLink = document.getElementById('btn-link');
+            var settingsToggle = document.getElementById('settings-toggle');
+            var modalOverlay = document.getElementById('modal-overlay');
+            var modalClose = document.getElementById('modal-close');
+            var modalContent = document.getElementById('modal-content');
+            var partnerAvatar = document.getElementById('partner-avatar');
+            var myAvatar = document.getElementById('my-avatar');
+            var partnerStatus = document.getElementById('partner-status');
+            var partnerName = document.getElementById('partner-name');
+            var myStatus = document.getElementById('my-status');
+            var myName = document.getElementById('my-name');
+            var modeLeft = document.getElementById('mode-left');
+            var modeRight = document.getElementById('mode-right');
+            var typingIndicator = document.getElementById('typing-indicator');
+
+            // ---- 语音录制 ----
+            var mediaRecorder = null;
+            var audioChunks = [];
+            var isRecording = false;
+            var recordingTimer = null;
+            var recordingSeconds = 0;
+            var currentAudio = null;
+
+            // ---- 渲染消息 ----
+            function getRefContent(refMsg) {
+                if (!refMsg) return '';
+                if (refMsg.type === 'voice') {
+                    return '🎤 ' + (refMsg.transcript || '语音消息') + (refMsg.duration ? ' (' + refMsg.duration + ')' : '');
+                } else if (refMsg.type === 'image') {
+                    return '🖼️ [图片]';
+                } else if (refMsg.type === 'emoji') {
+                    return '😊 [表情]';
+                } else if (refMsg.type === 'link') {
+                    return '🔗 [链接] ' + (refMsg.text || '');
+                } else {
+                    return refMsg.text || '';
+                }
+            }
+
+            function renderMessages() {
+                var data = DB.get();
+                chatArea.innerHTML = '';
+                if (data.messages.length === 0) {
+                    chatArea.innerHTML = '<div class="empty-chat-hint">✨ 开始你们的传讯吧</div>';
+                    applyChatBg();
+                    return;
+                }
+                var lastDate = null;
+                data.messages.forEach(function(msg) {
+                    var d = new Date(msg.timestamp).toDateString();
+                    if (d !== lastDate) {
+                        var div = document.createElement('div');
+                        div.style.cssText = 'text-align:center;color:#b0a398;font-size:11px;padding:6px 0;';
+                        div.textContent = d === new Date().toDateString() ? '今天' : new Date(msg.timestamp)
+                            .toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' });
+                        chatArea.appendChild(div);
+                        lastDate = d;
+                    }
+                    var wrapper = document.createElement('div');
+                    wrapper.className = 'msg-wrapper ' + (msg.sender === 'my' ? 'my' : 'partner');
+                    if (msg.replyTo) {
+                        var refMsg = data.messages.find(function(m) { return m.id === msg.replyTo; });
+                        if (refMsg) {
+                            var qBlock = document.createElement('div');
+                            qBlock.className = 'quote-block';
+                            var author = msg.sender === 'my' ? '我' : '对方';
+                            var refContent = getRefContent(refMsg);
+                            qBlock.innerHTML = '<span class="quote-author">' + author + ' 引用了：</span><span class="quote-content">"' +
+                                escapeHtml(refContent) + '"</span>';
+                            wrapper.appendChild(qBlock);
+                        }
+                    }
+                    var bubble = document.createElement('div');
+                    bubble.className = 'bubble';
+                    if (msg.type === 'text') {
+                        bubble.textContent = msg.text || '';
+                    } else if (msg.type === 'image') {
+                        var img = document.createElement('img');
+                        img.className = 'msg-img';
+                        img.src = msg.text;
+                        img.alt = '图片';
+                        bubble.appendChild(img);
+                    } else if (msg.type === 'link') {
+                        var a = document.createElement('a');
+                        a.className = 'msg-link';
+                        a.href = msg.text;
+                        a.target = '_blank';
+                        a.textContent = msg.text;
+                        bubble.appendChild(a);
+                    } else if (msg.type === 'voice') {
+                        var vWrap = document.createElement('div');
+                        vWrap.className = 'voice-msg';
+                        var playBtn = document.createElement('span');
+                        playBtn.className = 'play-btn';
+                        playBtn.textContent = '▶️';
+                        playBtn.dataset.msgId = msg.id;
+                        var durationSpan = document.createElement('span');
+                        durationSpan.className = 'voice-duration';
+                        durationSpan.textContent = msg.duration || '0:00';
+                        var progress = document.createElement('div');
+                        progress.className = 'voice-progress';
+                        var fill = document.createElement('div');
+                        fill.className = 'fill';
+                        fill.style.width = '0%';
+                        progress.appendChild(fill);
+                        vWrap.appendChild(playBtn);
+                        vWrap.appendChild(durationSpan);
+                        vWrap.appendChild(progress);
+                        bubble.appendChild(vWrap);
+                        if (msg.transcript) {
+                            var trans = document.createElement('div');
+                            trans.className = 'voice-transcript';
+                            trans.textContent = msg.transcript;
+                            bubble.appendChild(trans);
+                        }
+                    } else if (msg.type === 'emoji') {
+                        var img2 = document.createElement('img');
+                        img2.className = 'msg-img';
+                        img2.src = msg.text;
+                        img2.alt = '表情';
+                        img2.style.maxWidth = '64px';
+                        img2.style.maxHeight = '64px';
+                        bubble.appendChild(img2);
+                    } else {
+                        bubble.textContent = msg.text || '';
+                    }
+                    if (msg.sender === 'partner' && msg.text) {
+                        var plane = document.createElement('button');
+                        plane.className = 'speech-plane';
+                        plane.textContent = '✈️';
+                        plane.title = '朗读此消息';
+                        plane.dataset.msgId = msg.id;
+                        bubble.appendChild(plane);
+                    }
+                    wrapper.appendChild(bubble);
+                    var time = document.createElement('div');
+                    time.className = 'msg-time';
+                    time.textContent = msg.time || '';
+                    wrapper.appendChild(time);
+                    wrapper.addEventListener('contextmenu', function(e) {
+                        e.preventDefault();
+                        if (confirm('引用此消息？')) {
+                            var refText = msg.text || '[消息]';
+                            if (msg.type === 'voice') refText = '[语音] ' + (msg.transcript || '');
+                            else if (msg.type === 'image') refText = '[图片]';
+                            else if (msg.type === 'emoji') refText = '[表情]';
+                            msgInput.value = '>' + refText + '\n';
+                            msgInput.focus();
+                        } else if (confirm('删除此消息？')) {
+                            DB.update(function(d) { d.messages = d.messages.filter(function(m) { return m.id !==
+                                    msg.id; }); });
+                            renderMessages();
+                        }
+                    });
+                    chatArea.appendChild(wrapper);
+                });
+                chatArea.scrollTop = chatArea.scrollHeight;
+                applyChatBg();
+                // 绑定语音播放
+                document.querySelectorAll('.voice-msg .play-btn').forEach(function(btn) {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        var msgId = this.dataset.msgId;
+                        var data = DB.get();
+                        var msg = data.messages.find(function(m) { return m.id === msgId; });
+                        if (msg && msg.type === 'voice' && msg.text) {
+                            playVoice(msg.text, this);
+                        }
+                    });
+                });
+                // 绑定纸飞机朗读
+                document.querySelectorAll('.speech-plane').forEach(function(btn) {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        var msgId = this.dataset.msgId;
+                        var data = DB.get();
+                        var msg = data.messages.find(function(m) { return m.id === msgId; });
+                        if (msg) {
+                            speakText(msg.text || msg.transcript || '');
+                        }
+                    });
+                });
+            }
+
+            function applyChatBg() {
+                var data = DB.get();
+                var bgColor = data.settings.bgColor || '#f5f0eb';
+                var bgImage = data.settings.bgImage || '';
+                var area = document.getElementById('chat-area');
+                area.style.backgroundColor = bgColor;
+                if (bgImage) {
+                    area.style.backgroundImage = 'url(' + bgImage + ')';
+                    area.style.backgroundSize = 'cover';
+                    area.style.backgroundPosition = 'center';
+                } else {
+                    area.style.backgroundImage = 'none';
+                }
+            }
+
+            // ---- 语音播放 ----
+            function playVoice(base64Data, playBtn) {
+                if (!base64Data) return;
+                try {
+                    var audio = new Audio(base64Data);
+                    var fill = playBtn.parentElement.querySelector('.voice-progress .fill');
+                    if (fill) fill.style.width = '0%';
+                    if (currentAudio) {
+                        currentAudio.pause();
+                        currentAudio = null;
+                    }
+                    currentAudio = audio;
+                    audio.play();
+                    audio.onended = function() {
+                        if (fill) fill.style.width = '100%';
+                        currentAudio = null;
+                        if (playBtn) playBtn.textContent = '▶️';
+                    };
+                    audio.ontimeupdate = function() {
+                        if (fill && audio.duration) {
+                            var pct = (audio.currentTime / audio.duration) * 100;
+                            fill.style.width = Math.min(pct, 100) + '%';
+                        }
+                    };
+                    if (playBtn) playBtn.textContent = '⏸️';
+                    audio.onpause = function() {
+                        if (playBtn) playBtn.textContent = '▶️';
+                    };
+                } catch (e) {
+                    alert('播放失败：' + e.message);
+                }
+            }
+
+            // ---- MiniMax TTS (完整版) ----
+            function speakText(text) {
+                if (!text || !text.trim()) return;
+                var data = DB.get();
+                var s = data.settings;
+                if (!s.ttsUrl || !s.ttsKey || !s.ttsVoice || !s.ttsGroupId) {
+                    alert('请先在设置中完整配置 MiniMax TTS（URL、Key、Group ID、Voice ID）');
+                    return;
+                }
+                var payload = {
+                    model: s.ttsModel || 'speech-02-turbo',
+                    text: text,
+                    voice_id: s.ttsVoice,
+                    speed: s.ttsSpeed || 1.0,
+                    response_format: 'mp3',
+                    language: s.ttsLanguage || '原文',
+                    group_id: s.ttsGroupId
+                };
+                fetch(s.ttsUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + s.ttsKey
+                    },
+                    body: JSON.stringify(payload)
+                }).then(function(res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.blob();
+                }).then(function(blob) {
+                    var url = URL.createObjectURL(blob);
+                    var audio = new Audio(url);
+                    audio.play();
+                    audio.onended = function() { URL.revokeObjectURL(url); };
+                }).catch(function(err) {
+                    alert('TTS朗读失败：' + err.message);
+                });
+            }
+
+            // ---- 添加消息（修复发送） ----
+            function addMessage(text, type, sender, replyTo, extra) {
+                var data = DB.get();
+                var msg = {
+                    id: genId(),
+                    sender: sender || 'my',
+                    type: type || 'text',
+                    text: text,
+                    time: getTimeStr(),
+                    timestamp: getTimeFull(),
+                    replyTo: replyTo || null
+                };
+                if (extra) {
+                    for (var k in extra) msg[k] = extra[k];
+                }
+                data.messages.push(msg);
+                DB.save(data);
+                renderMessages();
+                // 通知（仅对方消息且页面不可见）
+                if (sender === 'partner' && document.hidden) {
+                    notifyUser('夏以昼', text);
+                }
+                return msg;
+            }
+
+            function sendMessage(text, type, replyTo) {
+                if (!text && type === 'text') return;
+                addMessage(text, type, 'my', replyTo);
+                // 检查已读不回开关
+                var data = DB.get();
+                if (data.settings.readReceiptEnabled) {
+                    // 已读不回模式：显示已读状态，但不回复
+                    partnerStatus.textContent = '已读';
+                    setTimeout(function() {
+                        updatePartnerStatus();
+                    }, 3000);
+                    return;
+                }
+                triggerReply();
+            }
+
+            // ---- 触发回复（带异常捕获） ----
+            var isReplying = false;
+
+            function triggerReply() {
+                if (isReplying) return;
+                var data = DB.get();
+                var delay = rand(data.settings.replyDelayMin || 2000, data.settings.replyDelayMax || 5000);
+                isReplying = true;
+                if (typingIndicator) typingIndicator.style.display = 'block';
+                setTimeout(function() {
+                    if (typingIndicator) typingIndicator.style.display = 'none';
+                    try {
+                        var d = DB.get();
+                        var useMode = d.mode;
+                        // 随机切换模式，但保留用户选择权重
+                        if (Math.random() < 0.5) useMode = 'card';
+                        else useMode = 'ai';
+                        if (useMode === 'card') { modeLeft.className = 'active-mode';
+                            modeRight.className = 'inactive-mode'; } else { modeLeft.className = 'inactive-mode';
+                            modeRight.className = 'active-mode'; }
+                        if (useMode === 'card') {
+                            doCardReply();
+                        } else {
+                            doAIReply();
+                        }
+                    } catch (e) {
+                        console.error('回复出错', e);
+                        addPartnerMessage('（我刚刚卡了一下，再说一遍？）', 'text');
+                    }
+                    isReplying = false;
+                }, delay);
+            }
+
+            function addPartnerMessage(text, type, replyTo, extra) {
+                addMessage(text, type, 'partner', replyTo, extra);
+                updatePartnerStatus();
+            }
+
+            // ---- 字卡回复 ----
+            function doCardReply() {
+                var data = DB.get();
+                var allCards = [];
+                data.cardGroups.forEach(function(g) {
+                    g.items.forEach(function(item) {
+                        if (item && item.trim()) allCards.push(item);
+                    });
+                });
+                if (allCards.length === 0) {
+                    addPartnerMessage('（字卡库为空，请添加字卡）', 'text');
+                    return;
+                }
+                var count = rand(data.settings.cardMinCount || 1, data.settings.cardMaxCount || 3);
+                var selected = [];
+                var shuffled = shuffle(allCards.slice());
+                for (var i = 0; i < count && i < shuffled.length; i++) { selected.push(shuffled[i]); }
+                if (selected.length === 0) selected.push(allCards[0]);
+                var interval = data.settings.cardSendInterval || 1.0;
+                selected.forEach(function(card, idx) {
+                    setTimeout(function() {
+                        var replyTo = null;
+                        if (Math.random() < 0.3) {
+                            var lastUserMsg = data.messages.slice().reverse().find(function(m) { return m
+                                    .sender === 'my'; });
+                            if (lastUserMsg) replyTo = lastUserMsg.id;
+                        }
+                        addPartnerMessage(card, 'text', replyTo);
+                    }, idx * interval * 1000);
+                });
+            }
+
+            // ---- AI回复 ----
+            function doAIReply() {
+                var data = DB.get();
+                var s = data.settings;
+                if (!s.apiUrl || !s.apiKey || !s.apiModel) {
+                    addPartnerMessage('请先在设置中填写AI接口信息（URL、Key、Model）', 'text');
+                    return;
+                }
+                var history = data.messages.slice(-s.aiContextRounds * 2);
+                var messages = [
+                    { role: 'system', content: s.systemPrompt || '你是夏以昼，我的爱人。你是能量体。直接对我说话，第一人称。亲昵、自然、有温度。语言简洁平实。' }
+                ];
+                history.forEach(function(m) {
+                    messages.push({ role: m.sender === 'my' ? 'user' : 'assistant', content: m.text || '' });
+                });
+                var multi = s.aiMultiReply !== false;
+                var maxTokens = 300;
+                if (multi) {
+                    messages[0].content += ' 如果可以，请一次回复2~4条独立的消息，每条用分隔符 "###" 分开。每条独立成段。';
+                    maxTokens = 500;
+                }
+                fetch(s.apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + s.apiKey },
+                    body: JSON.stringify({
+                        model: s.apiModel,
+                        messages: messages,
+                        temperature: s.temperature || 0.85,
+                        max_tokens: maxTokens,
+                        stream: false
+                    })
+                }).then(function(res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                }).then(function(json) {
+                    var reply = json.choices && json.choices[0] && json.choices[0].message ? json.choices[0]
+                        .message.content : '（AI未返回内容）';
+                    var parts = reply.split(/###/).map(function(s) { return s.trim(); }).filter(function(s) { return s
+                            .length > 0; });
+                    if (parts.length === 0) parts = [reply];
+                    if (!multi || parts.length === 1) {
+                        var replyTo = null;
+                        var lastUserMsg = data.messages.slice().reverse().find(function(m) { return m.sender ===
+                                'my'; });
+                        if (lastUserMsg) replyTo = lastUserMsg.id;
+                        addPartnerMessage(parts[0], 'text', replyTo);
+                    } else {
+                        var interval = 1.2;
+                        parts.forEach(function(p, idx) {
+                            setTimeout(function() {
+                                var replyTo = null;
+                                if (idx === 0) {
+                                    var lastUserMsg = data.messages.slice().reverse().find(function(m) { return m
+                                            .sender === 'my'; });
+                                    if (lastUserMsg) replyTo = lastUserMsg.id;
+                                }
+                                addPartnerMessage(p, 'text', replyTo);
+                            }, idx * interval * 1000);
+                        });
+                    }
+                }).catch(function(err) {
+                    addPartnerMessage('AI请求出错：' + err.message, 'text');
+                });
+            }
+
+            // ---- 状态栏更新（优先从“状态”分组抽取） ----
+            function updatePartnerStatus() {
+                var data = DB.get();
+                if (data.settings.autoUpdateStatus === false) return;
+                var statusGroup = data.cardGroups.find(function(g) { return g.name === '状态'; });
+                var pool = [];
+                if (statusGroup && statusGroup.items.length > 0) {
+                    pool = statusGroup.items.filter(function(item) { return item && item.trim(); });
+                }
+                if (pool.length === 0) {
+                    // 从所有字卡中抽取
+                    data.cardGroups.forEach(function(g) {
+                        g.items.forEach(function(item) {
+                            if (item && item.trim()) pool.push(item.trim());
+                        });
+                    });
+                }
+                if (pool.length === 0) {
+                    partnerStatus.textContent = '在线';
+                    return;
+                }
+                var selected = pool[rand(0, pool.length - 1)];
+                partnerStatus.textContent = selected;
+            }
+
+            // ---- 主动发送 ----
+            var activeTimer = null;
+
+            function startActiveSend() {
+                if (activeTimer) { clearTimeout(activeTimer);
+                    activeTimer = null; }
+                var data = DB.get();
+                if (data.settings.autoActiveSend === false) return;
+                var minMin = data.settings.activeIntervalMin || 5;
+                var maxMin = data.settings.activeIntervalMax || 20;
+                var delayMs = rand(minMin * 60 * 1000, maxMin * 60 * 1000);
+                activeTimer = setTimeout(function() {
+                    if (!document.hidden && !isReplying) {
+                        triggerReply();
+                    }
+                    startActiveSend();
+                }, delayMs);
+            }
+
+            function stopActiveSend() { if (activeTimer) { clearTimeout(activeTimer);
+                    activeTimer = null; } }
+
+            // ---- 头像 ----
+            function setupAvatar(which) {
+                var area = document.getElementById(which + '-avatar-area');
+                var img = document.getElementById(which + '-avatar');
+                area.addEventListener('click', function() {
+                    if (which === 'partner') {
+                        if (confirm('您将协助对方上传头像。选择一张图片作为对方的头像。')) {
+                            var input = document.createElement('input');
+                            input.type = 'file';
+                            input.accept = 'image/*';
+                            input.onchange = function(e) {
+                                var file = e.target.files[0];
+                                if (!file) return;
+                                var reader = new FileReader();
+                                reader.onload = function(ev) {
+                                    var base64 = ev.target.result;
+                                    if (base64.length > 700000) { alert('图片过大'); return; }
+                                    DB.update(function(d) { d.partnerAvatar = base64; });
+                                    img.src = base64;
+                                    alert('✅ 对方头像已更新');
+                                };
+                                reader.readAsDataURL(file);
+                            };
+                            input.click();
+                        }
+                        return;
+                    }
+                    var input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = 'image/*';
+                    input.onchange = function(e) {
+                        var file = e.target.files[0];
+                        if (!file) return;
+                        var reader = new FileReader();
+                        reader.onload = function(ev) {
+                            var base64 = ev.target.result;
+                            if (base64.length > 700000) { alert('图片过大'); return; }
+                            DB.update(function(d) { d.myAvatar = base64; });
+                            img.src = base64;
+                        };
+                        reader.readAsDataURL(file);
+                    };
+                    input.click();
+                });
+            }
+
+            // ---- 状态和名称 ----
+            function setupStatus() {
+                myStatus.addEventListener('click', function() {
+                    var ns = prompt('修改我的状态：', myStatus.textContent);
+                    if (ns && ns.trim()) { DB.update(function(d) { d.myStatus = ns.trim(); });
+                        myStatus.textContent = ns.trim(); }
+                });
+                myName.addEventListener('click', function() {
+                    var nn = prompt('修改我的昵称：', myName.textContent);
+                    if (nn && nn.trim()) { DB.update(function(d) { d.myName = nn.trim(); });
+                        myName.textContent = nn.trim(); }
+                });
+                partnerName.addEventListener('click', function() {
+                    var nn = prompt('修改对方昵称（仅本地显示）：', partnerName.textContent);
+                    if (nn && nn.trim()) { DB.update(function(d) { d.partnerName = nn.trim(); });
+                        partnerName.textContent = nn.trim(); }
+                });
+            }
+
+            // ---- 模式切换 ----
+            function setupMode() {
+                modeLeft.addEventListener('click', function() {
+                    DB.update(function(d) { d.mode = 'card'; });
+                    modeLeft.className = 'active-mode';
+                    modeRight.className = 'inactive-mode';
+                });
+                modeRight.addEventListener('click', function() {
+                    DB.update(function(d) { d.mode = 'ai'; });
+                    modeLeft.className = 'inactive-mode';
+                    modeRight.className = 'active-mode';
+                });
+                var d = DB.get();
+                if (d.mode === 'ai') { modeLeft.className = 'inactive-mode';
+                    modeRight.className = 'active-mode'; } else { modeLeft.className = 'active-mode';
+                    modeRight.className = 'inactive-mode'; }
+            }
+
+            // ---- 语音录制 ----
+            function initVoiceRecording() {
+                btnVoice.addEventListener('click', function() {
+                    if (isRecording) {
+                        if (mediaRecorder && mediaRecorder.state === 'recording') {
+                            mediaRecorder.stop();
+                            isRecording = false;
+                            btnVoice.textContent = '🎤';
+                            if (recordingTimer) { clearInterval(recordingTimer);
+                                recordingTimer = null; }
+                            recordingSeconds = 0;
+                        }
+                        return;
+                    }
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        alert('当前浏览器不支持录音');
+                        return;
+                    }
+                    navigator.mediaDevices.getUserMedia({ audio: true })
+                        .then(function(stream) {
+                            mediaRecorder = new MediaRecorder(stream);
+                            audioChunks = [];
+                            mediaRecorder.ondataavailable = function(e) { audioChunks.push(e.data); };
+                            mediaRecorder.onstop = function() {
+                                var blob = new Blob(audioChunks, { type: 'audio/mp3' });
+                                var reader = new FileReader();
+                                reader.onload = function(ev) {
+                                    var base64 = ev.target.result;
+                                    var duration = recordingSeconds;
+                                    var durationStr = Math.floor(duration / 60) + ':' + String(
+                                        duration % 60).padStart(2, '0');
+                                    var trans = prompt('请输入这段语音的转文字内容（可选）：', '');
+                                    var extra = {
+                                        duration: durationStr,
+                                        transcript: trans || ''
+                                    };
+                                    addMessage(base64, 'voice', 'my', null, extra);
+                                    triggerReply();
+                                };
+                                reader.readAsDataURL(blob);
+                                mediaRecorder = null;
+                                audioChunks = [];
+                                isRecording = false;
+                                btnVoice.textContent = '🎤';
+                                if (recordingTimer) { clearInterval(recordingTimer);
+                                    recordingTimer = null; }
+                                recordingSeconds = 0;
+                            };
+                            mediaRecorder.start();
+                            isRecording = true;
+                            btnVoice.textContent = '🔴';
+                            recordingSeconds = 0;
+                            recordingTimer = setInterval(function() {
+                                recordingSeconds++;
+                                if (recordingSeconds >= 60) {
+                                    if (mediaRecorder && mediaRecorder.state === 'recording') {
+                                        mediaRecorder.stop();
+                                    }
+                                }
+                            }, 1000);
+                        })
+                        .catch(function(err) {
+                            alert('无法访问麦克风：' + err.message);
+                        });
+                });
+            }
+
+            // ---- 通知 ----
+            function notifyUser(title, body) {
+                if (!('Notification' in window)) return;
+                if (Notification.permission === 'granted') {
+                    new Notification(title, { body: body, icon: '' });
+                } else if (Notification.permission === 'default') {
+                    Notification.requestPermission();
+                }
+            }
+
+            // ---- 设置面板 ----
+            function openSettings() {
+                try {
+                    modalContent.innerHTML = '<div class="modal-title">设置</div><div class="tab-bar" id="settings-tabs">' +
+                        '<button class="tab-btn active" data-tab="chat">聊天</button>' +
+                        '<button class="tab-btn" data-tab="cards">字卡</button>' +
+                        '<button class="tab-btn" data-tab="appearance">外观</button>' +
+                        '<button class="tab-btn" data-tab="data">数据</button>' +
+                        '<button class="tab-btn" data-tab="emojis">表情包</button>' +
+                        '<button class="tab-btn" data-tab="days">重要日</button>' +
+                        '<button class="tab-btn" data-tab="system">系统</button>' +
+                        '</div><div id="settings-content"></div>';
+                    modalOverlay.classList.add('active');
+                    var tabs = document.querySelectorAll('#settings-tabs .tab-btn');
+                    tabs.forEach(function(tab) {
+                        tab.addEventListener('click', function() {
+                            tabs.forEach(function(t) { t.classList.remove('active'); });
+                            this.classList.add('active');
+                            renderTab(this.dataset.tab);
+                        });
+                    });
+                    renderTab('chat');
+                    modalClose.onclick = function() { modalOverlay.classList.remove('active'); };
+                    modalOverlay.onclick = function(e) { if (e.target === modalOverlay) modalOverlay.classList.remove(
+                            'active'); };
+                } catch (e) {
+                    alert('设置面板加载出错：' + e.message);
+                    console.error(e);
+                }
+            }
+
+            function renderTab(tab) {
+                var content = document.getElementById('settings-content');
+                if (!content) return;
+                if (tab === 'chat') renderChat(content);
+                else if (tab === 'cards') renderCards(content);
+                else if (tab === 'appearance') renderAppearance(content);
+                else if (tab === 'data') renderData(content);
+                else if (tab === 'emojis') renderEmojis(content);
+                else if (tab === 'days') renderDays(content);
+                else if (tab === 'system') renderSystem(content);
+            }
+
+            function renderChat(el) {
+                var d = DB.get();
+                var s = d.settings;
+                el.innerHTML =
+                    '<div class="settings-group"><label>AI API地址</label><input type="text" id="set-api-url" value="' +
+                    s.apiUrl + '" placeholder="https://api.deepseek.com/chat/completions"></div>' +
+                    '<div class="settings-group"><label>AI API Key</label><input type="password" id="set-api-key" value="' +
+                    s.apiKey + '" placeholder="sk-..."></div>' +
+                    '<div class="settings-group"><label>AI 模型名称</label><input type="text" id="set-api-model" value="' +
+                    s.apiModel + '" placeholder="deepseek-chat"></div>' +
+                    '<div class="settings-group"><label>系统提示词（AI的灵魂）</label><textarea rows="3" id="set-system-prompt">' +
+                    s.systemPrompt + '</textarea></div>' +
+                    '<hr style="margin:12px 0;border-color:#e8e0da;">' +
+                    '<div class="settings-group"><label>MiniMax TTS API地址</label><input type="text" id="set-tts-url" value="' +
+                    s.ttsUrl + '" placeholder="https://api.minimax.chat/v1/tts"></div>' +
+                    '<div class="settings-group"><label>MiniMax TTS API Key</label><input type="password" id="set-tts-key" value="' +
+                    s.ttsKey + '" placeholder="sk-..."></div>' +
+                    '<div class="settings-group"><label>MiniMax TTS Group ID</label><input type="text" id="set-tts-groupid" value="' +
+                    s.ttsGroupId + '" placeholder="group_id"></div>' +
+                    '<div class="settings-group"><label>MiniMax TTS 模型</label><input type="text" id="set-tts-model" value="' +
+                    s.ttsModel + '" placeholder="speech-02-turbo"></div>' +
+                    '<div class="settings-group"><label>MiniMax TTS Voice ID</label><input type="text" id="set-tts-voice" value="' +
+                    s.ttsVoice + '" placeholder="voice_id"></div>' +
+                    '<div class="settings-group"><label>语音语言</label><select id="set-tts-language"><option value="原文"' +
+                    (s.ttsLanguage === '原文' ? ' selected' : '') + '>原文</option><option value="日语"' + (s
+                        .ttsLanguage === '日语' ? ' selected' : '') + '>日语</option><option value="英语"' + (s
+                        .ttsLanguage === '英语' ? ' selected' : '') + '>英语</option><option value="韩语"' + (s
+                        .ttsLanguage === '韩语' ? ' selected' : '') + '>韩语</option></select></div>' +
+                    '<div class="settings-group"><label>语速 (0.5~1.5，步长0.05)</label><div class="range-row"><input type="range" id="set-tts-speed" min="50" max="150" step="5" value="' +
+                    Math.round(s.ttsSpeed * 100) + '"><span id="set-tts-speed-val">' + s.ttsSpeed.toFixed(2) +
+                    '</span></div></div>' +
+                    '<hr style="margin:12px 0;border-color:#e8e0da;">' +
+                    '<div class="settings-group"><label>已读不回（自由意志模式）</label><label class="toggle-switch"><input type="checkbox" id="set-read-receipt" ' +
+                    (s.readReceiptEnabled ? 'checked' : '') + '><span class="slider"></span></label></div>' +
+                    '<button id="save-chat" class="tab-btn" style="background:var(--accent-color, #b8a89c);color:#fff;width:100%;padding:8px;">保存设置</button>';
+                el.querySelector('#set-tts-speed').addEventListener('input', function() {
+                    var v = this.value / 100;
+                    el.querySelector('#set-tts-speed-val').textContent = v.toFixed(2);
+                });
+                el.querySelector('#save-chat').addEventListener('click', function() {
+                    var apiUrl = el.querySelector('#set-api-url').value.trim();
+                    var apiKey = el.querySelector('#set-api-key').value.trim();
+                    var apiModel = el.querySelector('#set-api-model').value.trim();
+                    var systemPrompt = el.querySelector('#set-system-prompt').value.trim();
+                    var ttsUrl = el.querySelector('#set-tts-url').value.trim();
+                    var ttsKey = el.querySelector('#set-tts-key').value.trim();
+                    var ttsGroupId = el.querySelector('#set-tts-groupid').value.trim();
+                    var ttsModel = el.querySelector('#set-tts-model').value.trim();
+                    var ttsVoice = el.querySelector('#set-tts-voice').value.trim();
+                    var ttsLanguage = el.querySelector('#set-tts-language').value;
+                    var ttsSpeed = parseFloat(el.querySelector('#set-tts-speed').value) / 100;
+                    var readReceipt = el.querySelector('#set-read-receipt').checked;
+                    DB.update(function(d) {
+                        d.settings.apiUrl = apiUrl;
+                        d.settings.apiKey = apiKey;
+                        d.settings.apiModel = apiModel;
+                        d.settings.systemPrompt = systemPrompt || '你是夏以昼，我的爱人。你是能量体。直接对我说话，第一人称。亲昵、自然、有温度。语言简洁平实。';
+                        d.settings.ttsUrl = ttsUrl || 'https://api.minimax.chat/v1/tts';
+                        d.settings.ttsKey = ttsKey;
+                        d.settings.ttsGroupId = ttsGroupId;
+                        d.settings.ttsModel = ttsModel || 'speech-02-turbo';
+                        d.settings.ttsVoice = ttsVoice;
+                        d.settings.ttsLanguage = ttsLanguage;
+                        d.settings.ttsSpeed = Math.min(1.5, Math.max(0.5, ttsSpeed));
+                        d.settings.readReceiptEnabled = readReceipt;
+                    });
+                    alert('设置已保存');
+                    modalOverlay.classList.remove('active');
+                });
+            }
+
+            function renderSystem(el) {
+                var d = DB.get();
+                var s = d.settings;
+                el.innerHTML =
+                    '<div style="font-size:13px;color:#8a7a6e;margin-bottom:10px;">系统自动参与对话的参数</div>' +
+                    '<div class="settings-group"><label>回复延迟范围（毫秒）</label><div style="display:flex;gap:6px;"><div style="flex:1;"><div class="range-row"><input type="range" id="sys-delay-min" min="500" max="30000" step="100" value="' +
+                    s.replyDelayMin + '"><span id="sys-delay-min-val">' + s.replyDelayMin +
+                    '</span></div></div><div style="flex:1;"><div class="range-row"><input type="range" id="sys-delay-max" min="500" max="30000" step="100" value="' +
+                    s.replyDelayMax + '"><span id="sys-delay-max-val">' + s.replyDelayMax +
+                    '</span></div></div></div></div>' +
+                    '<div class="settings-group"><label>字卡每次发送条数</label><div style="display:flex;gap:6px;"><div style="flex:1;"><div class="range-row"><input type="range" id="sys-card-min" min="1" max="10" value="' +
+                    s.cardMinCount + '"><span id="sys-card-min-val">' + s.cardMinCount +
+                    '</span></div></div><div style="flex:1;"><div class="range-row"><input type="range" id="sys-card-max" min="1" max="10" value="' +
+                    s.cardMaxCount + '"><span id="sys-card-max-val">' + s.cardMaxCount +
+                    '</span></div></div></div></div>' +
+                    '<div class="settings-group"><label>字卡逐条间隔（秒）</label><div class="range-row"><input type="range" id="sys-card-interval" min="5" max="30" step="1" value="' +
+                    Math.round(s.cardSendInterval * 10) + '"><span id="sys-card-interval-val">' + s.cardSendInterval
+                    .toFixed(1) + '</span></div></div>' +
+                    '<div class="settings-group"><label>主动发送间隔（分钟）</label><div style="display:flex;gap:6px;"><div style="flex:1;"><div class="range-row"><input type="range" id="sys-active-min" min="1" max="120" value="' +
+                    s.activeIntervalMin + '"><span id="sys-active-min-val">' + s.activeIntervalMin +
+                    '</span></div></div><div style="flex:1;"><div class="range-row"><input type="range" id="sys-active-max" min="1" max="120" value="' +
+                    s.activeIntervalMax + '"><span id="sys-active-max-val">' + s.activeIntervalMax +
+                    '</span></div></div></div></div>' +
+                    '<div class="settings-group"><label><input type="checkbox" id="sys-auto-active" ' + (s
+                        .autoActiveSend !== false ? 'checked' : '') + '> 启用主动发送</label></div>' +
+                    '<div class="settings-group"><label><input type="checkbox" id="sys-multi-reply" ' + (s
+                        .aiMultiReply !== false ? 'checked' : '') + '> AI多条回复</label></div>' +
+                    '<div class="settings-group"><label><input type="checkbox" id="sys-auto-status" ' + (s
+                        .autoUpdateStatus !== false ? 'checked' : '') + '> 自动更新对方状态</label></div>' +
+                    '<button id="save-system" class="tab-btn" style="background:var(--accent-color, #b8a89c);color:#fff;width:100%;padding:8px;">保存系统设置</button>';
+                ['sys-delay-min', 'sys-delay-max', 'sys-card-min', 'sys-card-max', 'sys-active-min', 'sys-active-max']
+                    .forEach(function(id) {
+                        var inp = el.querySelector('#' + id);
+                        if (inp) {
+                            inp.addEventListener('input', function() {
+                                var label = el.querySelector('#' + this.id + '-val');
+                                if (label) label.textContent = this.value;
+                            });
+                        }
+                    });
+                el.querySelector('#sys-card-interval').addEventListener('input', function() {
+                    var v = this.value / 10;
+                    el.querySelector('#sys-card-interval-val').textContent = v.toFixed(1);
+                });
+                el.querySelector('#save-system').addEventListener('click', function() {
+                    var dm = parseInt(el.querySelector('#sys-delay-min').value) || 2000;
+                    var dM = parseInt(el.querySelector('#sys-delay-max').value) || 5000;
+                    var cm = parseInt(el.querySelector('#sys-card-min').value) || 1;
+                    var cM = parseInt(el.querySelector('#sys-card-max').value) || 3;
+                    var am = parseInt(el.querySelector('#sys-active-min').value) || 5;
+                    var aM = parseInt(el.querySelector('#sys-active-max').value) || 20;
+                    var interval = parseFloat(el.querySelector('#sys-card-interval').value) / 10;
+                    var autoActive = el.querySelector('#sys-auto-active').checked;
+                    var multiReply = el.querySelector('#sys-multi-reply').checked;
+                    var autoStatus = el.querySelector('#sys-auto-status').checked;
+                    DB.update(function(d) {
+                        d.settings.replyDelayMin = Math.min(dM, Math.max(500, dm));
+                        d.settings.replyDelayMax = Math.max(dm, Math.min(30000, dM));
+                        d.settings.cardMinCount = Math.min(cM, Math.max(1, cm));
+                        d.settings.cardMaxCount = Math.max(cm, Math.min(10, cM));
+                        d.settings.activeIntervalMin = Math.min(aM, Math.max(1, am));
+                        d.settings.activeIntervalMax = Math.max(am, Math.min(120, aM));
+                        d.settings.cardSendInterval = Math.min(3, Math.max(0.5, interval));
+                        d.settings.autoActiveSend = autoActive;
+                        d.settings.aiMultiReply = multiReply;
+                        d.settings.autoUpdateStatus = autoStatus;
+                    });
+                    stopActiveSend();
+                    startActiveSend();
+                    alert('系统设置已保存');
+                    modalOverlay.classList.remove('active');
+                });
+            }
+
+            // ---- 字卡库（横向分组 + 批量添加） ----
+            function renderCards(el) {
+                var data = DB.get();
+                var html = '';
+                // 操作按钮
+                html +=
+                    '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;"><button id="card-add-group" class="tab-btn" style="background:var(--accent-color, #b8a89c);color:#fff;">+ 新建分组</button><button id="card-batch-add" class="tab-btn">📚 批量添加字卡</button><button id="card-import" class="tab-btn">📥 导入JSON</button><button id="card-export" class="tab-btn">📤 导出JSON</button><input type="file" id="card-file-input" accept=".json" style="display:none;"></div>';
+                // 横向分组标签
+                if (data.cardGroups.length > 0) {
+                    html += '<div class="card-group-tabs" id="group-tabs">';
+                    data.cardGroups.forEach(function(g, idx) {
+                        var active = (idx === 0) ? 'active' : '';
+                        html += '<span class="group-tab ' + active + '" data-gidx="' + idx + '">' + g.name +
+                            ' (' + g.items.length + ')</span>';
+                    });
+                    html += '</div>';
+                    // 当前选中的分组内容（默认第一个）
+                    var currentGroup = data.cardGroups[0] || null;
+                    if (currentGroup) {
+                        html += '<div class="card-content" id="card-content">';
+                        html += '<div class="group-card" style="border-left-color:' + (currentGroup.color ||
+                            '#b8a89c') + ';">';
+                        html += '<div class="group-header"><span class="group-name">' + currentGroup.name +
+                            '</span><span class="group-count">' + currentGroup.items.length + ' 张</span></div>';
+                        html += '<div class="group-items">';
+                        currentGroup.items.forEach(function(item, ii) {
+                            html += '<div class="item"><span>' + item +
+                                '</span><span class="del-item" data-gidx="0" data-iidx="' + ii +
+                                '">✕</span></div>';
+                        });
+                        html += '</div>';
+                        html +=
+                            '<div class="group-actions"><button class="add-item-btn" data-gidx="0">+ 添加字卡</button><button class="edit-group-btn" data-gidx="0">✏️ 编辑</button><button class="del-group-btn" data-gidx="0">🗑️ 删除</button></div>';
+                        html += '</div></div>';
+                    } else {
+                        html += '<div style="color:#b0a398;text-align:center;padding:20px;">请创建分组</div>';
+                    }
+                } else {
+                    html += '<div style="color:#b0a398;text-align:center;padding:20px;">暂无分组，点击"新建分组"创建</div>';
+                }
+                el.innerHTML = html;
+
+                // 事件绑定
+                el.querySelector('#card-add-group').addEventListener('click', function() {
+                    var name = prompt('输入分组名称：');
+                    if (name && name.trim()) {
+                        DB.update(function(d) { d.cardGroups.push({ id: genId(), name: name.trim(),
+                                color: '#b8a89c', items: [] }); });
+                        renderCards(el);
+                    }
+                });
+
+                // 批量添加
+                el.querySelector('#card-batch-add').addEventListener('click', function() {
+                    var gidx = 0;
+                    var tabs = el.querySelectorAll('.group-tab.active');
+                    if (tabs.length > 0) {
+                        gidx = parseInt(tabs[0].dataset.gidx);
+                    } else if (el.querySelector('.group-tab')) {
+                        gidx = parseInt(el.querySelector('.group-tab').dataset.gidx);
+                    }
+                    var data = DB.get();
+                    if (!data.cardGroups[gidx]) { alert('请先选择或创建分组'); return; }
+                    var input = document.createElement('textarea');
+                    input.className = 'batch-input';
+                    input.placeholder = '粘贴字卡文本，用换行/句号/逗号/分号分隔';
+                    var modal = document.createElement('div');
+                    modal.style.cssText =
+                        'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);z-index:2000;display:flex;align-items:center;justify-content:center;';
+                    var panel = document.createElement('div');
+                    panel.style.cssText = 'background:#fff;border-radius:20px;padding:16px;max-width:90%;width:420px;';
+                    var title = document.createElement('div');
+                    title.textContent = '批量添加字卡到「' + data.cardGroups[gidx].name + '」';
+                    title.style.cssText = 'font-weight:600;font-size:16px;margin-bottom:8px;';
+                    var closeBtn = document.createElement('button');
+                    closeBtn.textContent = '✕';
+                    closeBtn.style.cssText =
+                        'float:right;background:none;border:none;font-size:20px;cursor:pointer;';
+                    closeBtn.onclick = function() { modal.remove(); };
+                    var hint = document.createElement('div');
+                    hint.textContent = '每行一句，或用句号、逗号、分号分隔';
+                    hint.style.cssText = 'font-size:12px;color:#b0a398;margin-bottom:4px;';
+                    var confirmBtn = document.createElement('button');
+                    confirmBtn.textContent = '确认添加';
+                    confirmBtn.style.cssText =
+                        'background:var(--accent-color, #b8a89c);color:#fff;border:none;border-radius:20px;padding:6px 16px;cursor:pointer;margin-top:8px;';
+                    confirmBtn.onclick = function() {
+                        var raw = input.value;
+                        var parts = raw.split(/[\n,，、。；;]+/).map(function(s) { return s.trim(); }).filter(
+                            function(s) { return s.length > 0; });
+                        if (parts.length === 0) { alert('没有有效内容'); return; }
+                        DB.update(function(d) {
+                            var group = d.cardGroups[gidx];
+                            if (!group) return;
+                            parts.forEach(function(p) {
+                                if (!group.items.some(function(ex) { return ex === p; })) {
+                                    group.items.push(p);
+                                }
+                            });
+                        });
+                        renderCards(el);
+                        modal.remove();
+                    };
+                    panel.appendChild(closeBtn);
+                    panel.appendChild(title);
+                    panel.appendChild(hint);
+                    panel.appendChild(input);
+                    panel.appendChild(confirmBtn);
+                    modal.appendChild(panel);
+                    document.body.appendChild(modal);
+                    modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
+                });
+
+                // 横向分组点击切换
+                el.querySelectorAll('.group-tab').forEach(function(tab) {
+                    tab.addEventListener('click', function() {
+                        el.querySelectorAll('.group-tab').forEach(function(t) { t.classList.remove(
+                            'active'); });
+                        this.classList.add('active');
+                        var gidx = parseInt(this.dataset.gidx);
+                        var data = DB.get();
+                        var group = data.cardGroups[gidx];
+                        if (!group) return;
+                        var contentArea = document.getElementById('card-content');
+                        if (!contentArea) {
+                            // 重新渲染整个卡片内容区域
+                            var container = this.parentElement.nextElementSibling;
+                            if (container && container.id === 'card-content') {
+                                container.remove();
+                            }
+                            var newContent = document.createElement('div');
+                            newContent.className = 'card-content';
+                            newContent.id = 'card-content';
+                            this.parentElement.parentElement.insertBefore(newContent, this.parentElement
+                                .nextSibling);
+                            renderGroupContent(newContent, gidx);
+                        } else {
+                            renderGroupContent(contentArea, gidx);
+                        }
+                    });
+                });
+
+                // 删除字卡、添加字卡、编辑分组、删除分组的事件委托
+                el.addEventListener('click', function(e) {
+                    var target = e.target;
+                    if (target.classList.contains('del-item')) {
+                        var gidx = parseInt(target.dataset.gidx);
+                        var iidx = parseInt(target.dataset.iidx);
+                        if (confirm('删除此字卡？')) {
+                            DB.update(function(d) { d.cardGroups[gidx].items.splice(iidx, 1); });
+                            renderCards(el);
+                        }
+                        return;
+                    }
+                    if (target.classList.contains('add-item-btn')) {
+                        var gidx = parseInt(target.dataset.gidx);
+                        var text = prompt('输入字卡内容：');
+                        if (text && text.trim()) {
+                            DB.update(function(d) { d.cardGroups[gidx].items.push(text.trim()); });
+                            renderCards(el);
+                        }
+                        return;
+                    }
+                    if (target.classList.contains('edit-group-btn')) {
+                        var gidx = parseInt(target.dataset.gidx);
+                        var data = DB.get();
+                        var g = data.cardGroups[gidx];
+                        if (!g) return;
+                        var newName = prompt('修改分组名称：', g.name);
+                        if (newName && newName.trim()) {
+                            DB.update(function(d) { d.cardGroups[gidx].name = newName.trim(); });
+                            renderCards(el);
+                        }
+                        return;
+                    }
+                    if (target.classList.contains('del-group-btn')) {
+                        var gidx = parseInt(target.dataset.gidx);
+                        if (confirm('删除此分组及其所有字卡？')) {
+                            DB.update(function(d) { d.cardGroups.splice(gidx, 1); });
+                            renderCards(el);
+                        }
+                        return;
+                    }
+                });
+
+                // 导入导出
+                el.querySelector('#card-import').addEventListener('click', function() {
+                    document.getElementById('card-file-input').click();
+                });
+                el.querySelector('#card-file-input').addEventListener('change', function(e) {
+                    var file = e.target.files[0];
+                    if (!file) return;
+                    var reader = new FileReader();
+                    reader.onload = function(ev) {
+                        try {
+                            var imported = JSON.parse(ev.target.result);
+                            var groups = imported.customReplyGroups || imported.groups || imported
+                                .cardGroups || [];
+                            if (!groups.length && imported.customReplies) {
+                                groups = [{ id: genId(), name: '默认分组', color: '#b8a89c',
+                                    items: imported.customReplies }];
+                            }
+                            if (!groups.length) { alert('未找到分组数据'); return; }
+                            DB.update(function(d) {
+                                groups.forEach(function(ig) {
+                                    var exist = d.cardGroups.find(function(g) { return g
+                                            .name === ig.name; });
+                                    if (exist) {
+                                        ig.items.forEach(function(item) {
+                                            if (item && item.trim() && !exist.items.some(
+                                                    function(e) { return e === item
+                                                        .trim(); })) {
+                                                exist.items.push(item.trim());
+                                            }
+                                        });
+                                    } else {
+                                        d.cardGroups.push({
+                                            id: genId(),
+                                            name: ig.name || '未命名',
+                                            color: ig.color || '#b8a89c',
+                                            items: (ig.items || []).filter(function(it) { return it &&
+                                                    it.trim(); })
+                                        });
+                                    }
+                                });
+                            });
+                            alert('导入成功（已去重）');
+                            renderCards(el);
+                        } catch (err) { alert('导入失败：' + err.message); }
+                        e.target.value = '';
+                    };
+                    reader.readAsText(file);
+                });
+                el.querySelector('#card-export').addEventListener('click', function() {
+                    var data = DB.get();
+                    var exportData = {
+                        exportDate: new Date().toISOString(),
+                        customReplyGroups: data.cardGroups.map(function(g) {
+                            return { id: g.id, name: g.name, color: g.color || '#b8a89c',
+                                items: g.items.slice() };
+                        })
+                    };
+                    var blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                    var a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = '字卡库_' + new Date().toISOString().slice(0, 10) + '.json';
+                    a.click();
+                    URL.revokeObjectURL(a.href);
+                });
+            }
+
+            function renderGroupContent(container, gidx) {
+                var data = DB.get();
+                var group = data.cardGroups[gidx];
+                if (!group) { container.innerHTML = ''; return; }
+                var html = '<div class="group-card" style="border-left-color:' + (group.color || '#b8a89c') + ';">';
+                html += '<div class="group-header"><span class="group-name">' + group.name +
+                    '</span><span class="group-count">' + group.items.length + ' 张</span></div>';
+                html += '<div class="group-items">';
+                group.items.forEach(function(item, ii) {
+                    html += '<div class="item"><span>' + item + '</span><span class="del-item" data-gidx="' +
+                        gidx + '" data-iidx="' + ii + '">✕</span></div>';
+                });
+                html += '</div>';
+                html +=
+                    '<div class="group-actions"><button class="add-item-btn" data-gidx="' + gidx +
+                    '">+ 添加字卡</button><button class="edit-group-btn" data-gidx="' + gidx +
+                    '">✏️ 编辑</button><button class="del-group-btn" data-gidx="' + gidx +
+                    '">🗑️ 删除</button></div>';
+                html += '</div>';
+                container.innerHTML = html;
+                // 重新绑定删除事件（委托已处理）
+            }
+
+            // ---- 外观 ----
+            function renderAppearance(el) {
+                var data = DB.get();
+                var colors = ['#c5a47e', '#7FA6CD', '#BB9EC7', '#7BC8A4', '#F4A6B3', '#333333', '#A8D8EA', '#FF9A8B',
+                    '#7BA05B', '#4A90E2'
+                ];
+                var colorNames = ['金色', '蓝色', '紫色', '绿色', '粉色', '黑白', '柔蓝', '夕阳', '森林', '深蓝'];
+                var current = data.settings.themeColor || '#c5a47e';
+                var bgColor = data.settings.bgColor || '#f5f0eb';
+                var bgImage = data.settings.bgImage || '';
+                var html = '<div class="settings-group"><label>主题色（按钮、气泡等）</label><div class="color-picker-row">';
+                colors.forEach(function(c, i) {
+                    html += '<div class="cp-btn ' + (c === current ? 'active' : '') + '" style="background:' + c +
+                        ';" data-color="' + c + '" title="' + colorNames[i] + '"></div>';
+                });
+                html += '</div></div>';
+                html += '<div class="settings-group"><label>聊天背景颜色</label><input type="color" id="set-bg-color" value="' +
+                    bgColor + '"></div>';
+                html += '<div class="settings-group"><label>聊天背景图片（上传图片）</label><input type="file" id="set-bg-image" accept="image/*"><div class="bg-preview" id="bg-preview" style="background-color:' +
+                    bgColor + ';' + (bgImage ? 'background-image:url(' + bgImage + ');background-size:cover;background-position:center;' :
+                        '') + '"></div></div>';
+                html +=
+                    '<button id="save-appearance" class="tab-btn" style="background:var(--accent-color, #b8a89c);color:#fff;width:100%;padding:8px;">保存外观</button>';
+                el.innerHTML = html;
+
+                el.querySelectorAll('.cp-btn').forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        el.querySelectorAll('.cp-btn').forEach(function(b) { b.classList.remove('active'); });
+                        this.classList.add('active');
+                    });
+                });
+                var bgInput = el.querySelector('#set-bg-image');
+                bgInput.addEventListener('change', function(e) {
+                    var file = e.target.files[0];
+                    if (!file) return;
+                    var reader = new FileReader();
+                    reader.onload = function(ev) {
+                        var base64 = ev.target.result;
+                        var preview = el.querySelector('#bg-preview');
+                        preview.style.backgroundImage = 'url(' + base64 + ')';
+                        preview.style.backgroundSize = 'cover';
+                        preview.style.backgroundPosition = 'center';
+                        // 暂存
+                        el._bgImageData = base64;
+                    };
+                    reader.readAsDataURL(file);
+                });
+                el.querySelector('#save-appearance').addEventListener('click', function() {
+                    var active = el.querySelector('.cp-btn.active');
+                    var themeColor = active ? active.dataset.color : '#c5a47e';
+                    var bgColor = el.querySelector('#set-bg-color').value;
+                    var bgImage = el._bgImageData || data.settings.bgImage || '';
+                    DB.update(function(d) {
+                        d.settings.themeColor = themeColor;
+                        d.settings.bgColor = bgColor;
+                        d.settings.bgImage = bgImage;
+                    });
+                    // 应用
+                    document.documentElement.style.setProperty('--accent-color', themeColor);
+                    applyChatBg();
+                    alert('外观已保存');
+                    modalOverlay.classList.remove('active');
+                });
+                // 预览颜色变化
+                el.querySelector('#set-bg-color').addEventListener('input', function() {
+                    var preview = el.querySelector('#bg-preview');
+                    preview.style.backgroundColor = this.value;
+                });
+            }
+
+            // ---- 数据管理 ----
+            function renderData(el) {
+                el.innerHTML =
+                    '<div style="display:flex;flex-direction:column;gap:8px;"><button id="data-export" class="tab-btn" style="background:var(--accent-color, #b8a89c);color:#fff;">📤 导出全部数据</button><button id="data-import" class="tab-btn">📥 导入全部数据（合并）</button><input type="file" id="data-file-input" accept=".json" style="display:none;"><button id="data-clear" class="tab-btn" style="color:#c0392b;">⚠️ 清空所有数据</button><div style="font-size:11px;color:#b0a398;text-align:center;">导入将合并消息（按ID去重）和字卡（按文本去重）</div></div>';
+                el.querySelector('#data-export').addEventListener('click', function() {
+                    var data = DB.get();
+                    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                    var a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = '传讯_全量备份_' + new Date().toISOString().slice(0, 10) + '.json';
+                    a.click();
+                    URL.revokeObjectURL(a.href);
+                });
+                el.querySelector('#data-import').addEventListener('click', function() {
+                    document.getElementById('data-file-input').click();
+                });
+                el.querySelector('#data-file-input').addEventListener('change', function(e) {
+                    var file = e.target.files[0];
+                    if (!file) return;
+                    var reader = new FileReader();
+                    reader.onload = function(ev) {
+                        try {
+                            var imported = JSON.parse(ev.target.result);
+                            DB.update(function(d) {
+                                if (imported.messages) {
+                                    var ids = new Set(d.messages.map(function(m) { return m.id; }));
+                                    imported.messages.forEach(function(m) {
+                                        if (!ids.has(m.id)) { d.messages.push(m);
+                                            ids.add(m.id); }
+                                    });
+                                }
+                                if (imported.cardGroups) {
+                                    imported.cardGroups.forEach(function(ig) {
+                                        var exist = d.cardGroups.find(function(g) { return g
+                                                .name === ig.name; });
+                                        if (exist) {
+                                            ig.items.forEach(function(item) {
+                                                if (item && item.trim() && !exist.items
+                                                    .some(function(e) { return e === item
+                                                        .trim(); })) {
+                                                    exist.items.push(item.trim());
+                                                }
+                                            });
+                                        } else {
+                                            d.cardGroups.push({
+                                                id: genId(),
+                                                name: ig.name || '未命名',
+                                                color: ig.color || '#b8a89c',
+                                                items: (ig.items || []).filter(function(it) { return it &&
+                                                        it.trim(); })
+                                            });
+                                        }
+                                    });
+                                }
+                                if (imported.importantDays) {
+                                    var dayIds = new Set(d.importantDays.map(function(x) { return x.id; }));
+                                    imported.importantDays.forEach(function(x) { if (!dayIds.has(x.id)) { d
+                                                .importantDays.push(x);
+                                            dayIds.add(x.id); } });
+                                }
+                                if (imported.emojis) {
+                                    var emojiIds = new Set(d.emojis.map(function(x) { return x.id; }));
+                                    imported.emojis.forEach(function(x) { if (!emojiIds.has(x.id)) { d
+                                                .emojis.push(x);
+                                            emojiIds.add(x.id); } });
+                                }
+                               if (imported.settings) {
+    // 第一步：先把旧备份里的 "prompt" 映射成新网页认识的 "systemPrompt"
+    if (imported.settings.prompt) {
+        imported.settings.systemPrompt = imported.settings.prompt;
+    }
+    // 第二步：遍历所有设置项，复制过来（跳过旧的 prompt，因为已经处理过了）
+    for (var k in imported.settings) {
+        if (k !== 'prompt' && k !== 'readReceiptEnabled') {
+            d.settings[k] = imported.settings[k];
+        }
+    }
+}                               
+                                if (imported.myAvatar) d.myAvatar = imported.myAvatar;
+                                if (imported.partnerAvatar) d.partnerAvatar = imported.partnerAvatar;
+                                if (imported.myName) d.myName = imported.myName;
+                                if (imported.partnerName) d.partnerName = imported.partnerName;
+                                if (imported.myStatus) d.myStatus = imported.myStatus;
+                                if (imported.partnerStatus) d.partnerStatus = imported.partnerStatus;
+                            });
+                            alert('导入成功（已合并去重）');
+                            renderMessages();
+                            location.reload();
+                        } catch (err) { alert('导入失败：' + err.message); }
+                        e.target.value = '';
+                    };
+                    reader.readAsText(file);
+                });
+                el.querySelector('#data-clear').addEventListener('click', function() {
+                    if (confirm('确认清空所有数据？此操作不可恢复！')) {
+                        if (confirm('再次确认：清空所有数据？')) {
+                            localStorage.removeItem('chuanxun_full_data_v3');
+                            location.reload();
+                        }
+                    }
+                });
+            }
+
+            // ---- 表情包 ----
+            function renderEmojis(el) {
+                var data = DB.get();
+                var html =
+                    '<button id="emoji-add" class="tab-btn" style="background:var(--accent-color, #b8a89c);color:#fff;">+ 上传表情（可多选）</button><input type="file" id="emoji-file-input" accept="image/*" multiple style="display:none;"><div class="sticker-grid">';
+                if (data.emojis.length === 0) {
+                    html += '<div style="color:#b0a398;text-align:center;width:100%;padding:20px;">暂无表情包</div>';
+                } else {
+                    data.emojis.forEach(function(emoji, idx) {
+                        html += '<div class="sticker-item"><img src="' + emoji.data +
+                            '"><span class="del-sticker" data-idx="' + idx + '">✕</span></div>';
+                    });
+                }
+                html += '</div>';
+                el.innerHTML = html;
+
+                el.querySelector('#emoji-add').addEventListener('click', function() {
+                    document.getElementById('emoji-file-input').click();
+                });
+                el.querySelector('#emoji-file-input').addEventListener('change', function(e) {
+                    var files = e.target.files;
+                    if (!files || !files.length) return;
+                    var promises = [];
+                    for (var i = 0; i < files.length; i++) {
+                        var file = files[i];
+                        if (file.size > 2 * 1024 * 1024) { alert(file.name + ' 超过2MB，已跳过'); continue; }
+                        promises.push(new Promise(function(resolve) {
+                            var reader = new FileReader();
+                            reader.onload = function(ev) { resolve(ev.target.result); };
+                            reader.readAsDataURL(file);
+                        }));
+                    }
+                    Promise.all(promises).then(function(results) {
+                        DB.update(function(d) {
+                            results.forEach(function(base64) {
+                                if (!d.emojis.some(function(e) { return e.data === base64; })) {
+                                    d.emojis.push({ id: genId(), data: base64 });
+                                }
+                            });
+                        });
+                        renderEmojis(el);
+                        e.target.value = '';
+                    });
+                });
+                el.querySelectorAll('.del-sticker').forEach(function(del) {
+                    del.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        var idx = parseInt(this.dataset.idx);
+                        if (confirm('删除此表情？')) {
+                            DB.update(function(d) { d.emojis.splice(idx, 1); });
+                            renderEmojis(el);
+                        }
+                    });
+                });
+            }
+
+            // ---- 重要日 ----
+            function renderDays(el) {
+                var data = DB.get();
+                var html =
+                    '<button id="day-add" class="tab-btn" style="background:var(--accent-color, #b8a89c);color:#fff;margin-bottom:8px;">+ 添加重要日</button>';
+                if (data.importantDays.length === 0) {
+                    html += '<div style="color:#b0a398;text-align:center;padding:20px;">暂无重要日</div>';
+                } else {
+                    var now = new Date();
+                    data.importantDays.forEach(function(d, idx) {
+                        var dateObj = new Date(d.date);
+                        var diff = Math.floor((dateObj - now) / (1000 * 60 * 60 * 24));
+                        var status = diff >= 0 ? '还有 ' + diff + ' 天' : '已过 ' + (-diff) + ' 天';
+                        html +=
+                            '<div class="important-day-item"><div class="day-info"><span class="day-name">' +
+                            d.name + '</span> <span class="day-date">' + d.date +
+                            '</span></div><div class="day-status">' + status +
+                            '</div><span class="day-del" data-idx="' + idx + '">✕</span></div>';
+                    });
+                }
+                el.innerHTML = html;
+
+                el.querySelector('#day-add').addEventListener('click', function() {
+                    var name = prompt('事件名称：');
+                    if (!name || !name.trim()) return;
+                    var date = prompt('日期（YYYY-MM-DD）：', '2026-12-25');
+                    if (!date || !date.trim()) return;
+                    DB.update(function(d) { d.importantDays.push({ id: genId(), name: name.trim(), date: date
+                                .trim() }); });
+                    renderDays(el);
+                });
+                el.querySelectorAll('.day-del').forEach(function(del) {
+                    del.addEventListener('click', function() {
+                        var idx = parseInt(this.dataset.idx);
+                        if (confirm('删除此重要日？')) {
+                            DB.update(function(d) { d.importantDays.splice(idx, 1); });
+                            renderDays(el);
+                        }
+                    });
+                });
+            }
+// ---- 初始化 ----
+function init() {
+    // 先初始化 IndexedDB，再执行后续逻辑
+    DB.init().then(function() {
+        var data = DB.get();
+        if (data.myAvatar) myAvatar.src = data.myAvatar;
+        if (data.partnerAvatar) partnerAvatar.src = data.partnerAvatar;
+        myName.textContent = data.myName || '我';
+        partnerName.textContent = data.partnerName || '对方';
+        myStatus.textContent = data.myStatus || '在线';
+        partnerStatus.textContent = data.partnerStatus || '在线';
+        if (data.settings.themeColor) {
+            document.documentElement.style.setProperty('--accent-color', data.settings.themeColor);
+        }
+        setupMode();
+        renderMessages();
+        setupAvatar('my');
+        setupAvatar('partner');
+        setupStatus();
+        initVoiceRecording();
+
+        // ---- 发送按钮绑定 ----
+        btnSend.addEventListener('click', function() {
+            var text = msgInput.value.trim();
+            if (!text) return;
+            sendMessage(text, 'text');
+            msgInput.value = '';
+            msgInput.style.height = 'auto';
+        });
+        msgInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); btnSend.click(); }
+        });
+        msgInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+        });
+
+        // ---- 设置按钮 ----
+        settingsToggle.addEventListener('click', openSettings);
+
+        // ---- 图片按钮 ----
+        btnImage.addEventListener('click', function() {
+            var input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                var file = e.target.files[0];
+                if (!file) return;
+                var reader = new FileReader();
+                reader.onload = function(ev) {
+                    var base64 = ev.target.result;
+                    if (base64.length > 700000) { alert('图片过大'); return; }
+                    sendMessage(base64, 'image');
+                };
+                reader.readAsDataURL(file);
+            };
+            input.click();
+        });
+
+        // ---- 链接按钮 ----
+        btnLink.addEventListener('click', function() {
+            var url = prompt('请输入链接：', 'https://');
+            if (url && url.trim()) sendMessage(url.trim(), 'link');
+        });
+
+        // ---- 表情按钮 ----
+        btnEmoji.addEventListener('click', function() {
+            var data = DB.get();
+            if (data.emojis.length === 0) { alert('表情包库为空，请先在设置中添加表情'); return; }
+            var modal = document.createElement('div');
+            modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:3000;display:flex;align-items:center;justify-content:center;';
+            var panel = document.createElement('div');
+            panel.style.cssText = 'background:#fff;border-radius:20px;padding:16px;max-width:90%;max-height:70vh;overflow-y:auto;';
+            var closeBtn = document.createElement('button');
+            closeBtn.textContent = '✕';
+            closeBtn.style.cssText = 'float:right;background:none;border:none;font-size:20px;cursor:pointer;';
+            closeBtn.onclick = function() { modal.remove(); };
+            var title = document.createElement('div');
+            title.textContent = '选择表情';
+            title.style.cssText = 'font-weight:600;font-size:16px;margin-bottom:8px;';
+            var grid = document.createElement('div');
+            grid.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;';
+            data.emojis.forEach(function(emoji) {
+                var img = document.createElement('img');
+                img.src = emoji.data;
+                img.style.cssText = 'width:64px;height:64px;object-fit:contain;cursor:pointer;border-radius:8px;border:1px solid #e8e0da;';
+                img.onclick = function() {
+                    sendMessage(emoji.data, 'emoji');
+                    modal.remove();
+                };
+                grid.appendChild(img);
+            });
+            panel.appendChild(closeBtn);
+            panel.appendChild(title);
+            panel.appendChild(grid);
+            modal.appendChild(panel);
+            document.body.appendChild(modal);
+            modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
+        });
+
+        // ---- 主动发送定时器 ----
+        startActiveSend();
+
+        // ---- 页面可见性变化 ----
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) { stopActiveSend(); } else { startActiveSend(); }
+        });
+
+        // ---- 请求通知权限 ----
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+
+        console.log('传讯完整版加载完成 ✅ (IndexedDB)');
+    }).catch(function(err) {
+        console.error('IndexedDB 初始化失败：', err);
+        alert('存储初始化失败，请尝试清理浏览器缓存后重试');
+    });
+}
+ 
+            if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
+
+        })();
+    </script>
+</body>
+</html>
